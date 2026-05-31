@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPScan | Dashboard de Usuario</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Free Icons (No emojis allowed!) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="/css/styles.css" rel="stylesheet">
+    <!-- OpenLayers CSS & JS for high-speed offline map loading -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="d-flex align-items-center mb-5">
+            <i class="fa-solid fa-satellite-dish text-primary me-2 fs-3"></i>
+            <span
+                style="font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: 1px; font-size: 1.25rem;">IP<span
+                    class="text-primary">-</span>Scan</span>
+        </div>
+
+        <ul class="nav flex-column gap-2 mb-auto">
+            <li class="nav-item">
+                <a class="nav-link text-white active-link" href="#" id="menu-scan-btn" onclick="switchTab('scan-tab')">
+                    <i class="fa-solid fa-qrcode me-3 text-primary"></i>Escanear IPs
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#" id="menu-history-btn" onclick="switchTab('history-tab')">
+                    <i class="fa-solid fa-clock-rotate-left me-3"></i>Mi Historial
+                </a>
+            </li>
+        </ul>
+
+        <hr class="border-secondary my-4">
+
+        <div class="glass-card p-3 mb-4 text-start" style="font-size: 0.85rem;" id="user-profile-widget">
+            <div class="text-white fw-bold mb-1" id="profile-username"><i class="fa-solid fa-user me-2"></i>Cargando...
+            </div>
+            <div class="text-muted mb-2" id="profile-email">...</div>
+            <span class="badge bg-primary px-2 py-1" id="profile-plan">Plan Básico</span>
+        </div>
+
+        <button class="btn btn-danger w-100 py-2" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar Sesión
+        </button>
+    </div>
+
+    <!-- Main Workspace Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <header class="d-flex justify-content-between align-items-center mb-5 pb-3 border-bottom border-secondary"
+            style="border-color: rgba(255,255,255,0.05) !important;">
+            <div>
+                <h1 class="h2 mb-1" id="workspace-title">Análisis en Tiempo Real</h1>
+                <p class="text-muted mb-0">Envía peticiones de análisis a múltiples IPs de forma asíncrona</p>
+            </div>
+            <div class="d-flex gap-2">
+                <span
+                    class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-3 d-flex align-items-center">
+                    <span class="spinner-grow spinner-grow-sm me-2 text-success" role="status"></span>
+                    WebSocket Conectado
+                </span>
+            </div>
+        </header>
+
+        <!-- Dynamic Tabs -->
+        <main>
+            <!-- 1. SCANNER TAB -->
+            <div id="scan-tab" class="tab-pane">
+                <div class="row g-4">
+                    <!-- Left Column: Input Form -->
+                    <div class="col-lg-5">
+                        <div class="glass-card p-4 h-100 glow-violet">
+                            <h3 class="h4 text-white mb-4"><i
+                                    class="fa-solid fa-list-check text-primary me-2"></i>Parámetros del Análisis</h3>
+
+                            <form id="scan-form">
+                                <div class="mb-4">
+                                    <label class="form-label text-muted d-flex justify-content-between">
+                                        <span>Direcciones IP</span>
+                                        <span class="text-primary">(Una por línea)</span>
+                                    </label>
+                                    <textarea class="form-control scanner-textarea w-100 text-white" id="scan-ips"
+                                        rows="6" placeholder="8.8.8.8&#10;1.1.1.1&#10;google.com" required></textarea>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label text-muted mb-3">Tipos de Análisis a Realizar</label>
+
+                                    <div class="d-flex flex-column gap-3">
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-geoip" checked>
+                                            <label class="form-check-label text-white" for="chk-geoip">
+                                                <i
+                                                    class="fa-solid fa-map-location-dot text-primary me-2"></i>Geolocalización
+                                                (Ubicación, País, Ciudad)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-asn" checked>
+                                            <label class="form-check-label text-white" for="chk-asn">
+                                                <i class="fa-solid fa-network-wired text-primary me-2"></i>ASN e ISP
+                                                (Redes y Proveedor)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-whois" checked>
+                                            <label class="form-check-label text-white" for="chk-whois">
+                                                <i class="fa-solid fa-globe text-primary me-2"></i>Consulta Whois
+                                                (Propiedad del dominio)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-ping" checked>
+                                            <label class="form-check-label text-white" for="chk-ping">
+                                                <i class="fa-solid fa-bolt text-primary me-2"></i>Prueba de Latencia
+                                                (Ping ICMP)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-traceroute" checked>
+                                            <label class="form-check-label text-white" for="chk-traceroute">
+                                                <i class="fa-solid fa-route text-primary me-2"></i>Ruta de Paquetes
+                                                (Traceroute)
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch custom-switch">
+                                            <input class="form-check-input" type="checkbox" id="chk-nmap">
+                                            <label class="form-check-label text-white" for="chk-nmap">
+                                                <i class="fa-solid fa-shield-halved text-primary me-2"></i>Escaneo de
+                                                Puertos (Nmap -sC -sV)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-2"
+                                    id="start-scan-btn">
+                                    Analizar <i class="fa-solid fa-play ms-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Live Output Feed -->
+                    <div class="col-lg-7">
+                        <div class="glass-card p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h3 class="h4 text-white mb-0"><i
+                                        class="fa-solid fa-terminal text-primary me-2"></i>Resultados del Análisis</h3>
+                                <button class="btn btn-sm btn-outline-secondary"
+                                    onclick="clearResults()">Vaciar</button>
+                            </div>
+
+                            <!-- Results Container -->
+                            <div class="d-flex flex-column gap-3 overflow-y-auto pr-2" id="scan-results-container"
+                                style="max-height: 550px;">
+                                <div class="text-center text-muted py-5" id="no-scans-placeholder">
+                                    <i class="fa-solid fa-microscope fs-1 text-primary mb-3"></i>
+                                    <p class="mb-0">Los resultados de los análisis activos se cargarán aquí en tiempo
+                                        real.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. HISTORY TAB -->
+            <div id="history-tab" class="tab-pane d-none">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="h4 text-white mb-0"><i
+                                class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Historial de Auditorías</h3>
+                        <button class="btn btn-primary-custom btn-sm" onclick="loadHistory()">
+                            <i class="fa-solid fa-arrows-rotate me-2"></i>Actualizar
+                        </button>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>IP / Destino</th>
+                                    <th>Tipo de Análisis</th>
+                                    <th>Fecha y Hora</th>
+                                    <th>Estado</th>
+                                    <th>Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando historial
+                                        de escaneos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- History Result Detail Modal -->
+    <div class="modal fade" id="historyDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;" id="history-modal-title">
+                        Detalles del Escaneo
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="terminal-card">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">audit-log@ipscan</span>
+                        </div>
+                        <div class="terminal-body text-start" id="history-modal-body" style="font-size: 0.9rem;">
+                            Cargando salida del comando...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Client-Side Dashboard Logic -->
+    <script>
+        let socket;
+        const activeScans = {}; // Keep track of active scan card HTML elements by IP
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadUserProfile();
+            connectWebSocket();
+            switchTab('scan-tab');
+        });
+
+        // Load logged in user details
+        function loadUserProfile() {
+            fetch("/api/auth/status")
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.authenticated) {
+                        window.location.href = "/index.html";
+                        return;
+                    }
+                    document.getElementById("profile-username").innerHTML = `<i class="fa-solid fa-user me-2"></i>${data.user.username}`;
+                    document.getElementById("profile-email").textContent = data.user.email;
+                    document.getElementById("profile-plan").textContent = data.user.planName;
+
+                    // Style badge based on plan price
+                    const badge = document.getElementById("profile-plan");
+                    if (data.user.planPrice > 50) {
+                        badge.className = "badge bg-danger px-2 py-1";
+                    } else if (data.user.planPrice > 0) {
+                        badge.className = "badge bg-warning text-dark px-2 py-1";
+                    } else {
+                        badge.className = "badge bg-secondary px-2 py-1";
+                    }
+                })
+                .catch(err => {
+                    console.error("Error loading user profile:", err);
+                    window.location.href = "/index.html";
+                });
+        }
+
+        // Establish WebSocket connection
+        function connectWebSocket() {
+            // Support secure/insecure websockets protocol automatically
+            const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+            const wsUrl = `${protocol}//${window.location.host}/ws/analysis`;
+
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = () => {
+                console.log("[WebSocket] Connection established.");
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleWebSocketMessage(data);
+            };
+
+            socket.onclose = () => {
+                console.warn("[WebSocket] Connection closed. Reconnecting in 3 seconds...");
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            socket.onerror = (err) => {
+                console.error("[WebSocket] Socket error:", err);
+            };
+        }
+
+        // Handle incoming WebSocket scanning events
+        function handleWebSocketMessage(data) {
+            if (data.type === "error") {
+                alert("Error: " + data.message);
+                return;
+            }
+
+            if (data.type === "llm_update") {
+                const { analysisId, llmStatus, llmResult, ip, analysisType } = data;
+                const ipClean = ip ? ip.replace(/\./g, '-') : '';
+                renderLLMContainer(analysisId, llmStatus, llmResult, ipClean, analysisType);
+                return;
+            }
+
+            if (data.type === "update" || data.type === "result") {
+                const { ip, analysisType, status, analysisId, result } = data;
+
+                // Hide placeholder
+                const placeholder = document.getElementById("no-scans-placeholder");
+                if (placeholder) placeholder.remove();
+
+                // Create or find the visual scanning panel for this IP
+                let ipCard = document.getElementById(`ip-card-${ip.replace(/\./g, '-')}`);
+                if (!ipCard) {
+                    ipCard = createIpCard(ip);
+                }
+
+                // Find or create the status badge for this specific analysis type
+                const badgeContainer = ipCard.querySelector(`.type-badges-${ip.replace(/\./g, '-')}`);
+                let badge = badgeContainer.querySelector(`.badge-${analysisType}`);
+
+                if (!badge) {
+                    badge = document.createElement("div");
+                    badge.className = `d-flex align-items-center justify-content-between p-2 mb-2 rounded border badge-${analysisType} border-secondary-subtle bg-dark bg-opacity-50`;
+                    badge.innerHTML = `
+                        <span class="text-white" style="font-size: 0.85rem;">
+                            <i class="fa-solid fa-circle-notch text-primary me-2"></i>${analysisType}
+                        </span>
+                        <div>
+                            <span class="status-badge status-pending">Esperando</span>
+                        </div>
+                    `;
+                    badgeContainer.appendChild(badge);
+                }
+
+                // Update the status badge visual style
+                const badgeStatusContainer = badge.querySelector("div");
+                if (status === "PENDING") {
+                    badgeStatusContainer.innerHTML = `<span class="status-badge status-pending"><i class="fa-solid fa-clock me-1"></i>Pendiente</span>`;
+                } else if (status === "RUNNING") {
+                    badgeStatusContainer.innerHTML = `<span class="status-badge status-running"><i class="fa-solid fa-spinner spinning-icon me-1"></i>Analizando</span>`;
+                } else if (status === "COMPLETED") {
+                    badgeStatusContainer.innerHTML = `
+                        <span class="status-badge status-completed"><i class="fa-solid fa-circle-check me-1"></i>Completado</span>
+                        <button class="btn btn-sm btn-primary-custom ms-2 px-2 py-1" onclick="toggleResult('${ip.replace(/\./g, '-')}', '${analysisType}')">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    `;
+                } else if (status === "FAILED") {
+                    badgeStatusContainer.innerHTML = `
+                        <span class="status-badge status-failed"><i class="fa-solid fa-triangle-exclamation me-1"></i>Error</span>
+                        <button class="btn btn-sm btn-outline-danger ms-2 px-2 py-1" onclick="toggleResult('${ip.replace(/\./g, '-')}', '${analysisType}')">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    `;
+                }
+
+                // If result is sent, store the command output in a hidden collapsed block
+                if (result) {
+                    let resultBlock = ipCard.querySelector(`.result-${analysisType}`);
+                    if (!resultBlock) {
+                        resultBlock = document.createElement("div");
+                        resultBlock.className = `result-output-block result-${analysisType} d-none mt-2`;
+
+                        if (analysisType === "NMAP" && status === "COMPLETED") {
+                            const tableHtml = renderNmapTable(result);
+                            resultBlock.innerHTML = `
+                                <div class="glass-card p-3 bg-dark bg-opacity-25 mb-2">
+                                    <h5 class="h6 text-white mb-3"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Puertos Abiertos y Software</h5>
+                                    ${tableHtml}
+                                    <button class="btn btn-sm btn-outline-secondary mt-3" onclick="this.nextElementSibling.classList.toggle('d-none')">
+                                        <i class="fa-solid fa-terminal me-2"></i>Ver Consola de Comandos
+                                    </button>
+                                    <div class="terminal-card d-none mt-2">
+                                        <div class="terminal-header">
+                                            <div class="terminal-dots">
+                                                <span class="terminal-dot red"></span>
+                                                <span class="terminal-dot yellow"></span>
+                                                <span class="terminal-dot green"></span>
+                                            </div>
+                                            <span class="terminal-title">nmap@console</span>
+                                        </div>
+                                        <div class="terminal-body text-start">${result}</div>
+                                    </div>
+                                </div>
+                                <div class="llm-container-${analysisId} mt-2"></div>
+                            `;
+                        } else {
+                            resultBlock.innerHTML = `
+                                <div class="terminal-card">
+                                    <div class="terminal-header">
+                                        <div class="terminal-dots">
+                                            <span class="terminal-dot red"></span>
+                                            <span class="terminal-dot yellow"></span>
+                                            <span class="terminal-dot green"></span>
+                                        </div>
+                                        <span class="terminal-title">${analysisType.toLowerCase()}@output</span>
+                                    </div>
+                                    <div class="terminal-body text-start">${result}</div>
+                                </div>
+                                <div class="llm-container-${analysisId} mt-2"></div>
+                            `;
+                        }
+                        badge.after(resultBlock);
+                        renderLLMContainer(analysisId, data.llmStatus, data.llmResult, ip.replace(/\./g, '-'), analysisType);
+                    } else {
+                        const termBody = resultBlock.querySelector(".terminal-body");
+                        if (termBody) termBody.textContent = result;
+
+                        if (analysisType === "NMAP" && status === "COMPLETED") {
+                            const tableHtml = renderNmapTable(result);
+                            resultBlock.innerHTML = `
+                                <div class="glass-card p-3 bg-dark bg-opacity-25 mb-2">
+                                    <h5 class="h6 text-white mb-3"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Puertos Abiertos y Software</h5>
+                                    ${tableHtml}
+                                    <button class="btn btn-sm btn-outline-secondary mt-3" onclick="this.nextElementSibling.classList.toggle('d-none')">
+                                        <i class="fa-solid fa-terminal me-2"></i>Ver Consola de Comandos
+                                    </button>
+                                    <div class="terminal-card d-none mt-2">
+                                        <div class="terminal-header">
+                                            <div class="terminal-dots">
+                                                <span class="terminal-dot red"></span>
+                                                <span class="terminal-dot yellow"></span>
+                                                <span class="terminal-dot green"></span>
+                                            </div>
+                                            <span class="terminal-title">nmap@console</span>
+                                        </div>
+                                        <div class="terminal-body text-start">${result}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    // Render OpenLayers Map for live GeoIP completed analysis
+                    if (analysisType === "GEOIP" && status === "COMPLETED") {
+                        const latMatch = result.match(/Lat\s+([-\d.]+)/);
+                        const lonMatch = result.match(/Lon\s+([-\d.]+)/);
+                        if (latMatch && lonMatch) {
+                            const lat = parseFloat(latMatch[1]);
+                            const lon = parseFloat(lonMatch[1]);
+
+                            let mapDiv = resultBlock.querySelector(`.map-${analysisId}`);
+                            if (!mapDiv) {
+                                mapDiv = document.createElement("div");
+                                mapDiv.id = `map-${analysisId}`;
+                                mapDiv.className = `ip-map map-${analysisId}`;
+                                resultBlock.appendChild(mapDiv);
+                                renderMap(`map-${analysisId}`, lat, lon);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper to construct a dynamic IP output panel card
+        function createIpCard(ip) {
+            const container = document.getElementById("scan-results-container");
+            const ipClean = ip.replace(/\./g, '-');
+            const card = document.createElement("div");
+            card.id = `ip-card-${ipClean}`;
+            card.className = "glass-card p-3 border-secondary";
+            card.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="h5 text-white mb-0">
+                        <i class="fa-solid fa-network-wired text-primary me-2"></i>Destino: <span class="text-gradient">${ip}</span>
+                    </h4>
+                    <span class="badge bg-secondary-subtle text-black">Análisis en progreso</span>
+                </div>
+                <div class="type-badges-${ipClean}">
+                    <!-- Dynamic analysis type rows injected here -->
+                </div>
+            `;
+            container.prepend(card);
+            return card;
+        }
+
+        function toggleResult(ipClean, analysisType) {
+            const card = document.getElementById(`ip-card-${ipClean}`);
+            const resultBlock = card.querySelector(`.result-${analysisType}`);
+            if (resultBlock) {
+                resultBlock.classList.toggle("d-none");
+            }
+        }
+
+        function clearResults() {
+            const container = document.getElementById("scan-results-container");
+            container.innerHTML = `
+                <div class="text-center text-muted py-5" id="no-scans-placeholder">
+                    <i class="fa-solid fa-microscope fs-1 text-primary mb-3"></i>
+                    <p class="mb-0">Los resultados de los análisis activos se cargarán aquí en tiempo real.</p>
+                </div>
+            `;
+        }
+
+        // Trigger scans over WebSocket
+        document.getElementById("scan-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const rawIps = document.getElementById("scan-ips").value;
+            const ips = rawIps.split("\n").map(ip => ip.trim()).filter(ip => ip.length > 0);
+
+            const types = [];
+            if (document.getElementById("chk-geoip").checked) types.push("GEOIP");
+            if (document.getElementById("chk-asn").checked) types.push("ASN");
+            if (document.getElementById("chk-whois").checked) types.push("WHOIS");
+            if (document.getElementById("chk-ping").checked) types.push("PING");
+            if (document.getElementById("chk-traceroute").checked) types.push("TRACEROUTE");
+            if (document.getElementById("chk-nmap").checked) types.push("NMAP");
+
+            if (ips.length === 0) {
+                alert("Por favor ingresa al menos una dirección IP.");
+                return;
+            }
+
+            if (types.length === 0) {
+                alert("Por favor selecciona al menos un tipo de análisis.");
+                return;
+            }
+
+            if (!socket || socket.readyState !== WebSocket.OPEN) {
+                alert("La conexión de red WebSocket no está lista. Intentando conectar...");
+                connectWebSocket();
+                return;
+            }
+
+            // Send payload over WebSocket
+            const payload = { ips, types };
+            socket.send(JSON.stringify(payload));
+
+            // Clean scan input text
+            document.getElementById("scan-ips").value = "";
+        });
+
+        // Tab Switching
+        function switchTab(tabId) {
+            document.getElementById("scan-tab").classList.add("d-none");
+            document.getElementById("history-tab").classList.add("d-none");
+
+            document.getElementById("menu-scan-btn").className = "nav-link text-muted";
+            document.getElementById("menu-history-btn").className = "nav-link text-muted";
+
+            document.getElementById(tabId).classList.remove("d-none");
+
+            if (tabId === 'scan-tab') {
+                document.getElementById("menu-scan-btn").className = "nav-link text-white active-link";
+                document.getElementById("workspace-title").textContent = "Análisis en Tiempo Real";
+            } else {
+                document.getElementById("menu-history-btn").className = "nav-link text-white active-link";
+                document.getElementById("workspace-title").textContent = "Mi Historial de Auditoría";
+                loadHistory();
+            }
+        }
+
+        // Fetch User's scan history from REST API
+        function loadHistory() {
+            const tableBody = document.getElementById("history-table-body");
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-5">
+                        <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando historial de escaneos...
+                    </td>
+                </tr>
+            `;
+
+            fetch("/api/analysis/history")
+                .then(res => res.json())
+                .then(data => {
+                    tableBody.innerHTML = "";
+                    if (data.length === 0) {
+                        tableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">
+                                    <i class="fa-solid fa-circle-info fs-3 text-primary mb-3"></i>
+                                    <p class="mb-0">No has realizado ningún análisis de IP todavía.</p>
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    data.forEach(item => {
+                        const tr = document.createElement("tr");
+                        tr.className = "table-row";
+
+                        let badgeClass = "status-badge ";
+                        let badgeText = item.status;
+                        if (item.status === "PENDING") {
+                            badgeClass += "status-pending";
+                            badgeText = "Pendiente";
+                        } else if (item.status === "RUNNING") {
+                            badgeClass += "status-running";
+                            badgeText = "Analizando";
+                        } else if (item.status === "COMPLETED") {
+                            badgeClass += "status-completed";
+                            badgeText = "Completado";
+                        } else if (item.status === "FAILED") {
+                            badgeClass += "status-failed";
+                            badgeText = "Fallido";
+                        }
+
+                        // Escape the result data for safe HTML passing
+                        const escapedResult = encodeURIComponent(item.result);
+
+                        const escapedLLMResult = item.llmResult ? encodeURIComponent(item.llmResult) : '';
+                        tr.innerHTML = `
+                            <td><strong class="text-black">${item.ipAddress}</strong></td>
+                            <td><span class="badge bg-dark border border-secondary px-2 py-1 text-primary">${item.analysisType}</span></td>
+                            <td class="text-muted" style="font-size: 0.85rem;">${new Date(item.createdAt).toLocaleString()}</td>
+                            <td><span class="${badgeClass}">${badgeText}</span></td>
+                            <td>
+                                <button class="btn btn-primary-custom btn-sm" onclick="showHistoryDetail('${item.ipAddress}', '${item.analysisType}', '${escapedResult}', ${item.id}, '${item.llmStatus || ''}', '${escapedLLMResult}')">
+                                    <i class="fa-solid fa-eye me-1"></i>Ver Salida
+                                </button>
+                            </td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    console.error("Error loading history:", err);
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center text-danger py-5">
+                                <i class="fa-solid fa-triangle-exclamation me-2"></i> Error al cargar el historial.
+                            </td>
+                        </tr>
+                    `;
+                });
+        }
+
+        // Open detailed view dialog for past scan
+        function showHistoryDetail(ip, type, resultEscaped, id, llmStatus, llmResultEscaped) {
+            const result = decodeURIComponent(resultEscaped);
+            const llmResult = llmResultEscaped ? decodeURIComponent(llmResultEscaped) : '';
+            document.getElementById("history-modal-title").innerHTML = `
+                <i class="fa-solid fa-terminal text-primary me-2"></i> Auditoría: ${ip} <span class="text-muted fs-6">(${type})</span>
+            `;
+
+            const modalBody = document.getElementById("history-modal-body");
+
+            if (type === "NMAP") {
+                const tableHtml = renderNmapTable(result);
+                modalBody.innerHTML = `
+                    <div class="glass-card p-3 bg-dark bg-opacity-25 mb-3">
+                        <h5 class="h6 text-white mb-3"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Puertos Abiertos y Software</h5>
+                        ${tableHtml}
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary mb-3" onclick="this.nextElementSibling.classList.toggle('d-none')">
+                        <i class="fa-solid fa-terminal me-2"></i>Ver Consola de Comandos
+                    </button>
+                    <div class="terminal-card d-none mb-3">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">nmap@console</span>
+                        </div>
+                        <div class="terminal-body text-start" style="font-size: 0.9rem;">${result}</div>
+                    </div>
+                    <div class="llm-container-${id} mt-2"></div>
+                `;
+            } else {
+                modalBody.innerHTML = `
+                    <div class="terminal-card mb-3">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">${type.toLowerCase()}@output</span>
+                        </div>
+                        <div class="terminal-body text-start" style="font-size: 0.9rem;">${result}</div>
+                    </div>
+                    <div class="llm-container-${id} mt-2"></div>
+                `;
+            }
+
+            // Render Gemini LLM details inside the modal
+            renderLLMContainer(id, llmStatus, llmResult, ip.replace(/\./g, '-'), type);
+
+            // Remove any existing modal map inside modalBody
+            const existingMap = document.getElementById("modal-map");
+            if (existingMap) existingMap.remove();
+
+            if (type === "GEOIP") {
+                const latMatch = result.match(/Lat\s+([-\d.]+)/);
+                const lonMatch = result.match(/Lon\s+([-\d.]+)/);
+                if (latMatch && lonMatch) {
+                    const lat = parseFloat(latMatch[1]);
+                    const lon = parseFloat(lonMatch[1]);
+
+                    const mapDiv = document.createElement("div");
+                    mapDiv.id = "modal-map";
+                    mapDiv.className = "ip-map mt-3";
+                    modalBody.appendChild(mapDiv);
+
+                    renderMap("modal-map", lat, lon);
+                }
+            }
+
+            const detailModal = new bootstrap.Modal(document.getElementById('historyDetailModal'));
+            detailModal.show();
+        }
+
+        // OpenLayers Map renderer
+        function renderMap(targetId, lat, lon) {
+            setTimeout(() => {
+                const container = document.getElementById(targetId);
+                if (!container) return;
+                container.innerHTML = "";
+
+                const centerCoords = ol.proj.fromLonLat([lon, lat]);
+
+                const map = new ol.Map({
+                    target: targetId,
+                    layers: [
+                        new ol.layer.Tile({
+                            source: new ol.source.OSM()
+                        })
+                    ],
+                    view: new ol.View({
+                        center: centerCoords,
+                        zoom: 2
+                    })
+                });
+
+                // Add Red Pin marker
+                const marker = new ol.Feature({
+                    geometry: new ol.geom.Point(centerCoords)
+                });
+
+                marker.setStyle(new ol.style.Style({
+                    image: new ol.style.Circle({
+                        radius: 8,
+                        fill: new ol.style.Fill({ color: '#ef4444' }), // Red Marker
+                        stroke: new ol.style.Stroke({ color: '#ffffff', width: 2 })
+                    })
+                }));
+
+                const vectorSource = new ol.source.Vector({
+                    features: [marker]
+                });
+
+                const vectorLayer = new ol.layer.Vector({
+                    source: vectorSource
+                });
+
+                map.addLayer(vectorLayer);
+
+                // Redraw map and focus exactly on coordinates
+                map.updateSize();
+                map.getView().setCenter(centerCoords);
+
+                // Run a second pass after the modal transition finishes
+                setTimeout(() => {
+                    map.updateSize();
+                    map.getView().setCenter(centerCoords);
+                }, 500);
+            }, 300);
+        }
+
+        // Beautiful flat Nmap output parser and table renderer
+        function renderNmapTable(output) {
+            const lines = output.split('\n');
+            const ports = [];
+            let currentPort = null;
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+
+                // Match: "80/tcp   open  http    Apache httpd 2.4.41..."
+                const match = trimmed.match(/^(\d+\/\w+)\s+(open|closed|filtered|unfiltered)\s+([^\s]+)(?:\s+(.*))?$/);
+                if (match) {
+                    currentPort = {
+                        port: match[1],
+                        state: match[2],
+                        service: match[3],
+                        software: match[4] || 'Desconocido',
+                        scripts: []
+                    };
+                    ports.push(currentPort);
+                } else if ((trimmed.startsWith('|') || trimmed.startsWith('|_')) && currentPort) {
+                    currentPort.scripts.push(trimmed);
+                } else {
+                    currentPort = null;
+                }
+            }
+
+            if (ports.length === 0) {
+                return `
+                    <div class="alert alert-info py-2 mb-0" style="font-family: sans-serif;">
+                        <i class="fa-solid fa-circle-info me-2"></i>No se encontraron puertos abiertos o cerrados expuestos en el rango analizado.
+                    </div>
+                `;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table custom-table mb-0 text-start" style="font-family: sans-serif;">
+                        <thead>
+                            <tr>
+                                <th>Puerto</th>
+                                <th>Estado</th>
+                                <th>Servicio</th>
+                                <th>Software / Versión</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            ports.forEach(p => {
+                let badgeClass = "status-badge ";
+                let stateText = "";
+                if (p.state === "open") {
+                    badgeClass += "status-completed";
+                    stateText = "Abierto";
+                } else if (p.state === "closed") {
+                    badgeClass += "status-failed";
+                    stateText = "Cerrado";
+                } else {
+                    badgeClass += "status-pending";
+                    stateText = p.state;
+                }
+
+                html += `
+                    <tr class="table-row">
+                        <td><strong class="text-black">${p.port}</strong></td>
+                        <td><span class="${badgeClass}">${stateText}</span></td>
+                        <td><span class="badge bg-dark border border-secondary text-primary">${p.service}</span></td>
+                        <td class="text-muted" style="font-size: 0.85rem;">${p.software}</td>
+                    </tr>
+                `;
+
+                if (p.scripts.length > 0) {
+                    const scriptText = p.scripts.join('\n');
+                    html += `
+                        <tr>
+                            <td colspan="4" class="p-2 border-0">
+                                <div class="bg-black bg-opacity-20 p-2 rounded border border-secondary-subtle" style="font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #a3e635; margin-left: 1.5rem; white-space: pre-wrap; line-height: 1.4;">${scriptText}</div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            return html;
+        }
+
+        /* ------------------ GEMINI IA INTEGRATION ------------------ */
+        function renderLLMContainer(analysisId, llmStatus, llmResult, ipClean, type) {
+            const containers = document.querySelectorAll(`.llm-container-${analysisId}`);
+            containers.forEach(container => {
+                if (!container) return;
+                
+                if (!llmStatus) {
+                    container.innerHTML = `
+                        <button class="btn btn-sm btn-primary-custom w-100 py-2 mt-2" onclick="requestGeminiAnalysis(${analysisId}, '${ipClean}', '${type}')">
+                            <i class="fa-solid fa-brain me-2"></i>Consultar Inteligencia Artificial (Gemini)
+                        </button>
+                    `;
+                } else if (llmStatus === "PENDING" || llmStatus === "RUNNING") {
+                    container.innerHTML = `
+                        <div class="terminal-card border border-warning mt-2">
+                            <div class="terminal-header text-warning">
+                                <div class="terminal-dots">
+                                    <span class="terminal-dot red"></span>
+                                    <span class="terminal-dot yellow"></span>
+                                    <span class="terminal-dot green"></span>
+                                </div>
+                                <span class="terminal-title">gemini-3-flash-preview@ai-assistant</span>
+                            </div>
+                            <div class="terminal-body text-start py-3" style="font-size: 0.9rem;">
+                                <i class="fa-solid fa-circle-notch spinning-icon text-warning me-2"></i>${llmResult || 'Procesando consulta...'}
+                            </div>
+                        </div>
+                    `;
+                } else if (llmStatus === "COMPLETED") {
+                    container.innerHTML = `
+                        <div class="terminal-card border border-success mt-2">
+                            <div class="terminal-header text-success">
+                                <div class="terminal-dots">
+                                    <span class="terminal-dot red"></span>
+                                    <span class="terminal-dot yellow"></span>
+                                    <span class="terminal-dot green"></span>
+                                </div>
+                                <span class="terminal-title">gemini-3-flash-preview@ai-assistant</span>
+                            </div>
+                            <div class="terminal-body text-start text-success" style="color: #a7f3d0 !important; white-space: pre-wrap; font-family: sans-serif; font-size: 0.9rem; line-height: 1.6; max-height: 400px; overflow-y: auto;">${llmResult}</div>
+                        </div>
+                    `;
+                } else if (llmStatus === "FAILED") {
+                    container.innerHTML = `
+                        <div class="terminal-card border border-danger mt-2">
+                            <div class="terminal-header text-danger">
+                                <div class="terminal-dots">
+                                    <span class="terminal-dot red"></span>
+                                    <span class="terminal-dot yellow"></span>
+                                    <span class="terminal-dot green"></span>
+                                </div>
+                                <span class="terminal-title">gemini-3-flash-preview@ai-assistant</span>
+                            </div>
+                            <div class="terminal-body text-start text-danger py-3" style="font-size: 0.9rem;">
+                                <i class="fa-solid fa-triangle-exclamation me-2"></i>${llmResult || 'La consulta con Gemini ha fallado.'}
+                            </div>
+                            <button class="btn btn-sm btn-outline-danger w-100 mt-2" onclick="requestGeminiAnalysis(${analysisId}, '${ipClean}', '${type}')">
+                                <i class="fa-solid fa-arrows-rotate me-2"></i>Reintentar Consulta IA
+                            </button>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function requestGeminiAnalysis(analysisId, ipClean, type) {
+            renderLLMContainer(analysisId, "PENDING", "Encolando petición de análisis IA...", ipClean, type);
+
+            fetch(`/api/analysis/${analysisId}/llm`, {
+                method: "POST"
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    alert("Error: " + data.message);
+                    renderLLMContainer(analysisId, null, "", ipClean, type);
+                }
+            })
+            .catch(err => {
+                console.error("Error encolando consulta Gemini:", err);
+                alert("Error de conexión al encolar consulta.");
+                renderLLMContainer(analysisId, null, "", ipClean, type);
+            });
+        }
+
+        // Handle User Logout
+        function logout() {
+            fetch("/api/auth/logout", { method: "POST" })
+                .then(res => {
+                    if (res.ok) {
+                        window.location.href = "/index.html";
+                    } else {
+                        alert("Error al cerrar sesión.");
+                    }
+                })
+                .catch(err => console.error("Error logging out:", err));
+        }
+    </script>
+</body>
+
+</html>

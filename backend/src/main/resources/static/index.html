@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPScan | Inteligencia y Análisis de Direcciones IP</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Free Icons (No emojis allowed!) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent py-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fa-solid fa-satellite-dish text-primary me-2 fs-3"></i>
+                <span style="font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: 1px;">IP<span
+                        class="text-primary">-</span>Scan</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link" href="#features">Características</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#pricing">Planes</a></li>
+                    <li class="nav-item" id="nav-login-btn">
+                        <button class="btn btn-outline-custom" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>Acceso
+                        </button>
+                    </li>
+                    <li class="nav-item" id="nav-register-btn">
+                        <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#registerModal">
+                            <i class="fa-solid fa-user-plus me-2"></i>Registrarse
+                        </button>
+                    </li>
+                    <li class="nav-item d-none" id="nav-dashboard-link">
+                        <a class="btn btn-primary-custom" href="/dashboard.html">
+                            <i class="fa-solid fa-chart-line me-2"></i>Mi Panel
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="container py-5 text-center text-lg-start">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <h1 class="display-3 mb-4" style="font-weight: 800; line-height: 1.15;">
+                    Auditoría de <span class="text-primary text-gradient">IPs Grandes</span> a Máxima Velocidad
+                </h1>
+                <p class="lead text-muted mb-4 fs-5" style="max-width: 500px;">
+                    Obtén Whois, Geolocalización, ASN, Pings y Traceroutes en tiempo real. Analiza listas de IPs masivas
+                    de forma asíncrona y segura.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <button class="btn btn-primary-custom btn-lg" data-bs-toggle="modal"
+                        data-bs-target="#registerModal">
+                        Comenzar Ahora <i class="fa-solid fa-arrow-right ms-2"></i>
+                    </button>
+                    <a href="#features" class="btn btn-outline-custom btn-lg">
+                        Saber Más
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="glass-card p-4 glow-violet mx-auto" style="max-width: 500px;">
+                    <div class="terminal-card">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">live-ip-scan@ipscan</span>
+                        </div>
+                        <div class="terminal-body text-start" style="font-size: 0.8rem;">
+                            $ ipscan scan --target 8.8.8.8
+                            [+] Resolviendo Geolocalización...
+                            País: Estados Unidos (US)
+                            Ciudad: Mountain View, California
+                            [+] Obteniendo ASN...
+                            ASN: AS15169 (Google LLC)
+                            [+] Ejecutando Ping...
+                            64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=12.4 ms
+                            64 bytes from 8.8.8.8: icmp_seq=2 ttl=115 time=10.1 ms
+                            [+] Scan Finalizado Correctamente.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5" style="font-weight: 700;">Herramientas Integradas</h2>
+            <p class="text-muted fs-5">Análisis integrales sin salir de la plataforma</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-globe"></i></div>
+                    <h3>Whois Detallado</h3>
+                    <p class="text-muted">Consulta la información de registro y propiedad intelectual de cualquier
+                        dirección IP de forma completa.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <h3>Geolocalización IPInfo</h3>
+                    <p class="text-muted">Resolución física exacta de coordenadas, país, región y ciudad utilizando las
+                        bases de datos de IPInfo.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-network-wired"></i></div>
+                    <h3>ASN & Redes</h3>
+                    <p class="text-muted">Información del Sistema Autónomo, organización propietaria de la red y
+                        proveedor de Internet corporativo.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Ping Dinámico</h3>
+                    <p class="text-muted">Prueba de respuesta del host ICMP instantánea para diagnosticar disponibilidad
+                        del servidor.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-route"></i></div>
+                    <h3>Traceroute Real</h3>
+                    <p class="text-muted">Visualiza toda la ruta de red que recorre el paquete, salto por salto, a
+                        través del contenedor especializado.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100 text-center text-md-start">
+                    <div class="fs-1 text-primary mb-3"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <h3>Historial Completo</h3>
+                    <p class="text-muted">Almacenamiento de auditorías realizadas para revisar o exportar reportes en
+                        cualquier momento.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="display-5" style="font-weight: 700;">Nuestros Planes</h2>
+            <p class="text-muted fs-5">Elige el plan ideal para ti o tu organización corporativa</p>
+        </div>
+        <div class="row g-4 justify-content-center" id="pricing-container">
+            <!-- Pricing Cards Loaded dynamically -->
+            <div class="col-12 text-center text-muted">
+                <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando planes de precios...
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="container py-5 text-center text-muted border-top border-secondary"
+        style="border-color: rgba(255,255,255,0.05) !important;">
+        <p class="mb-0">&copy; 2026 IPScan. Todos los derechos reservados. Desarrollado por Luis Santos</p>
+    </footer>
+
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;">
+                        <i class="fa-solid fa-user-plus me-2 text-primary"></i> Crear una Cuenta
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger d-none" id="register-error"></div>
+                    <form id="register-form">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Usuario</label>
+                            <input type="text" class="form-control form-control-custom" id="reg-username" required
+                                placeholder="Escribe un usuario">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Correo Electrónico</label>
+                            <input type="email" class="form-control form-control-custom" id="reg-email" required
+                                placeholder="correo@ejemplo.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Contraseña</label>
+                            <input type="password" class="form-control form-control-custom" id="reg-password" required
+                                placeholder="••••••••">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Plan de Suscripción</label>
+                            <select class="form-select form-control-custom" id="reg-plan" required>
+                                <!-- Plans options loaded dynamically -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-3">
+                            Registrarse <i class="fa-solid fa-paper-plane ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;">
+                        <i class="fa-solid fa-right-to-bracket me-2 text-primary"></i> Iniciar Sesión
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-danger d-none" id="login-error"></div>
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Usuario</label>
+                            <input type="text" class="form-control form-control-custom" id="login-username" required
+                                placeholder="Tu nombre de usuario">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Contraseña</label>
+                            <input type="password" class="form-control form-control-custom" id="login-password" required
+                                placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-3">
+                            Acceder <i class="fa-solid fa-sign-in ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Client-Side REST Logic -->
+    <script>
+        // Check Authentication Status on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAuthStatus();
+            loadPlans();
+        });
+
+        function checkAuthStatus() {
+            fetch("/api/auth/status")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.authenticated) {
+                        // User is logged in, hide access buttons and show dashboard button
+                        document.getElementById("nav-login-btn").classList.add("d-none");
+                        document.getElementById("nav-register-btn").classList.add("d-none");
+
+                        const dashLink = document.getElementById("nav-dashboard-link");
+                        dashLink.classList.remove("d-none");
+                        if (data.user.role === "ROLE_ADMIN") {
+                            dashLink.firstElementChild.setAttribute("href", "/admin.html");
+                            dashLink.firstElementChild.innerHTML = '<i class="fa-solid fa-user-shield me-2"></i>Panel Admin';
+                        } else {
+                            dashLink.firstElementChild.setAttribute("href", "/dashboard.html");
+                        }
+                    }
+                })
+                .catch(err => console.error("Error checking auth status:", err));
+        }
+
+        function loadPlans() {
+            fetch("/api/public/plans")
+                .then(res => res.json())
+                .then(plans => {
+                    // Populate pricing cards
+                    const container = document.getElementById("pricing-container");
+                    container.innerHTML = "";
+
+                    // Populate select options in registration
+                    const select = document.getElementById("reg-plan");
+                    select.innerHTML = "";
+
+                    plans.forEach((plan, index) => {
+                        // Render Pricing Card
+                        const col = document.createElement("div");
+                        col.className = "col-lg-4 col-md-6";
+                        const isFeatured = index === 1; // Mark second plan as featured
+
+                        col.innerHTML = `
+                            <div class="glass-card pricing-card h-100 ${isFeatured ? 'featured glow-violet' : ''}">
+                                <div class="fs-3 mb-2 text-primary" style="font-weight: 700;">${plan.name}</div>
+                                <div class="pricing-price">${plan.price} €<span>/mes</span></div>
+                                <p class="text-muted min-h-60" style="font-size: 0.95rem;">${plan.description}</p>
+                                <hr class="border-secondary my-4">
+                                <ul class="list-unstyled text-start mb-4 text-muted" style="font-size: 0.9rem;">
+                                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Límite de ${plan.maxAnalysesPerMonth} análisis al mes</li>
+                                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Geolocalización Completa</li>
+                                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Pings, Traceroutes y Whois</li>
+                                    <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i> Panel de control privado</li>
+                                </ul>
+                                <button class="btn btn-primary-custom w-100" onclick="selectPlanForRegistration(${plan.id})">
+                                    Suscribirse
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(col);
+
+                        // Add to select options
+                        const opt = document.createElement("option");
+                        opt.value = plan.id;
+                        opt.textContent = `${plan.name} - ${plan.price} €/mes`;
+                        select.appendChild(opt);
+                    });
+                })
+                .catch(err => {
+                    console.error("Error loading plans:", err);
+                    document.getElementById("pricing-container").innerHTML = `
+                        <div class="col-12 text-center text-danger">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i> Error al cargar los planes de suscripción.
+                        </div>
+                    `;
+                });
+        }
+
+        function selectPlanForRegistration(planId) {
+            document.getElementById("reg-plan").value = planId;
+            const regModal = new bootstrap.Modal(document.getElementById('registerModal'));
+            regModal.show();
+        }
+
+        // Handle Registration
+        document.getElementById("register-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const username = document.getElementById("reg-username").value;
+            const email = document.getElementById("reg-email").value;
+            const password = document.getElementById("reg-password").value;
+            const planId = document.getElementById("reg-plan").value;
+            const errorDiv = document.getElementById("register-error");
+
+            errorDiv.classList.add("d-none");
+
+            fetch("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, email, password, planId: parseInt(planId) })
+            })
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    } else {
+                        return res.json().then(err => { throw new Error(err.message || "Error al registrarse") });
+                    }
+                })
+                .then(data => {
+                    // Success: hide register, open login and preset details
+                    bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
+                    const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+                    loginModal.show();
+                    document.getElementById("login-username").value = username;
+                    document.getElementById("login-error").classList.remove("d-none");
+                    document.getElementById("login-error").className = "alert alert-success";
+                    document.getElementById("login-error").textContent = "Registro exitoso. Por favor inicia sesión.";
+                })
+                .catch(err => {
+                    errorDiv.classList.remove("d-none");
+                    errorDiv.textContent = err.message;
+                });
+        });
+
+        // Handle Login
+        document.getElementById("login-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const username = document.getElementById("login-username").value;
+            const password = document.getElementById("login-password").value;
+            const errorDiv = document.getElementById("login-error");
+
+            errorDiv.classList.add("d-none");
+
+            // Convert to urlencoded for Spring Security default login endpoint
+            const params = new URLSearchParams();
+            params.append("username", username);
+            params.append("password", password);
+
+            fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: params
+            })
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    } else {
+                        throw new Error("Usuario o contraseña incorrectos.");
+                    }
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Redirect based on role
+                        if (data.role === "ROLE_ADMIN") {
+                            window.location.href = "/admin.html";
+                        } else {
+                            window.location.href = "/dashboard.html";
+                        }
+                    } else {
+                        throw new Error(data.message || "Fallo en la autenticación");
+                    }
+                })
+                .catch(err => {
+                    errorDiv.classList.remove("d-none");
+                    errorDiv.className = "alert alert-danger";
+                    errorDiv.textContent = err.message;
+                });
+        });
+    </script>
+</body>
+
+</html>

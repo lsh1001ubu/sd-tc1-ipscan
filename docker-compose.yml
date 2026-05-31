@@ -1,0 +1,73 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ip_postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ipanalyzer
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ip_network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ip_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"      # AMQP protocol port
+      - "15672:15672"    # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - ip_network
+
+  analizador:
+    build:
+      context: ./analizador
+      dockerfile: Dockerfile
+    container_name: ip_analizador
+    restart: always
+    expose:
+      - "5000"
+    networks:
+      - ip_network
+
+  springboot:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ip_springboot
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/ipanalyzer
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: guest
+      SPRING_RABBITMQ_PASSWORD: guest
+      ANALYZER_SERVICE_URL: http://analizador:5000
+      IPINFO_DB_PATH: /app/ipinfo-db
+    depends_on:
+      - db
+      - rabbitmq
+      - analizador
+    volumes:
+      - ./ipinfo-db:/app/ipinfo-db
+    networks:
+      - ip_network
+
+volumes:
+  postgres_data:
+
+networks:
+  ip_network:
+    driver: bridge

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPScan | Administración</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Free Icons (No emojis allowed!) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="/css/styles.css" rel="stylesheet">
+    <!-- OpenLayers CSS & JS for high-speed offline map loading -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v8.2.0/ol.css">
+    <script src="https://cdn.jsdelivr.net/npm/ol@v8.2.0/dist/ol.js"></script>
+</head>
+
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="d-flex align-items-center mb-5">
+            <i class="fa-solid fa-satellite-dish text-primary me-2 fs-3"></i>
+            <span
+                style="font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: 1px; font-size: 1.25rem;">IP<span
+                    class="text-primary">-</span>Scan</span>
+        </div>
+
+        <ul class="nav flex-column gap-2 mb-auto">
+            <li class="nav-item">
+                <a class="nav-link text-white active-link" href="#" id="menu-users-btn"
+                    onclick="switchAdminTab('users-tab')">
+                    <i class="fa-solid fa-users me-3 text-primary"></i>Gestión Usuarios
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#" id="menu-plans-btn" onclick="switchAdminTab('plans-tab')">
+                    <i class="fa-solid fa-tags me-3"></i>Gestión Planes
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#" id="menu-logs-btn" onclick="switchAdminTab('logs-tab')">
+                    <i class="fa-solid fa-rectangle-list me-3"></i>Registros de Scans
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-muted" href="#" id="menu-config-btn" onclick="switchAdminTab('config-tab')">
+                    <i class="fa-solid fa-gear me-3"></i>Configuración IA
+                </a>
+            </li>
+        </ul>
+
+        <hr class="border-secondary my-4">
+
+        <div class="glass-card p-3 mb-4 text-start" style="font-size: 0.85rem;">
+            <div class="text-white fw-bold mb-1"><i class="fa-solid fa-user-shield me-2 text-danger"></i>Administrador
+            </div>
+            <div class="text-muted" id="admin-display-name">admin</div>
+        </div>
+
+        <button class="btn btn-danger w-100 py-2" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket me-2"></i>Cerrar Sesión
+        </button>
+    </div>
+
+    <!-- Main Workspace Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <header class="d-flex justify-content-between align-items-center mb-5 pb-3 border-bottom border-secondary"
+            style="border-color: rgba(255,255,255,0.05) !important;">
+            <div>
+                <h1 class="h2 mb-1" id="admin-workspace-title">Consola de Administración</h1>
+                <p class="text-muted mb-0">Control total sobre usuarios, planes de pago y logs del sistema</p>
+            </div>
+            <div>
+                <a class="btn btn-outline-custom" href="/dashboard.html">
+                    <i class="fa-solid fa-chart-line me-2"></i>Ir a Mi Dashboard
+                </a>
+            </div>
+        </header>
+
+        <!-- Dynamic Panels -->
+        <main>
+            <!-- 1. USERS CRUD TAB -->
+            <div id="users-tab" class="admin-pane">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="h4 text-white mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Mantenimiento
+                            de Usuarios</h3>
+                        <button class="btn btn-primary-custom btn-sm" onclick="openCreateUserModal()">
+                            <i class="fa-solid fa-user-plus me-2"></i>Crear Usuario
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Usuario</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Plan Asignado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users dynamic rows loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. PLANS CRUD TAB -->
+            <div id="plans-tab" class="admin-pane d-none">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="h4 text-white mb-0"><i class="fa-solid fa-tags text-primary me-2"></i>Mantenimiento
+                            de Planes</h3>
+                        <button class="btn btn-primary-custom btn-sm" onclick="openCreatePlanModal()">
+                            <i class="fa-solid fa-plus me-2"></i>Crear Plan
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre del Plan</th>
+                                    <th>Precio</th>
+                                    <th>Límite Mensual</th>
+                                    <th>Descripción</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="plans-table-body">
+                                <!-- Plans dynamic rows loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. GLOBAL LOGS TAB -->
+            <div id="logs-tab" class="admin-pane d-none">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="h4 text-white mb-0"><i class="fa-solid fa-rectangle-list text-primary me-2"></i>Logs
+                            Globales de Scans</h3>
+                        <button class="btn btn-primary-custom btn-sm" onclick="loadGlobalLogs()">
+                            <i class="fa-solid fa-arrows-rotate me-2"></i>Actualizar Logs
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>IP Analizada</th>
+                                    <th>Tipo de Análisis</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <!-- Logs dynamic rows loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SYSTEM CONFIG / GEMINI TAB -->
+            <div id="config-tab" class="admin-pane d-none">
+                <div class="glass-card p-4">
+                    <div class="mb-4">
+                        <h3 class="h4 text-white mb-2"><i class="fa-solid fa-brain text-primary me-2"></i>Configuración
+                            de Inteligencia Artificial</h3>
+                        <p class="text-muted" style="font-size: 0.9rem;">
+                            Configura los parámetros globales de integración con modelos de lenguaje. Actualmente, la
+                            clave ingresada se utilizará para que los usuarios finales realicen evaluaciones
+                            automatizadas mediante Google Gemini de sus diagnósticos de red.
+                        </p>
+                    </div>
+
+                    <form id="gemini-config-form">
+                        <div class="mb-4">
+                            <label class="form-label text-muted">Clave de API de Google Gemini
+                                (gemini-3-flash-preview)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-muted"><i
+                                        class="fa-solid fa-key"></i></span>
+                                <input type="password" class="form-control form-control-custom"
+                                    id="gemini-api-key-input" placeholder="AIzaSy...">
+                                <button class="btn btn-outline-secondary border-secondary" type="button"
+                                    onclick="togglePasswordVisibility('gemini-api-key-input')">
+                                    <i class="fa-solid fa-eye" id="toggle-key-eye"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                La clave se almacena de forma segura en el sistema y se utiliza únicamente para el
+                                backend consumidor al encolar consultas.
+                            </small>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom py-3 px-5">
+                            <i class="fa-solid fa-floppy-disk me-2"></i>Guardar Configuración
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- User Edit / Create Modal -->
+    <div class="modal fade" id="userFormModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;" id="user-modal-title">
+                        Crear Usuario
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="user-crud-form">
+                        <input type="hidden" id="user-id-field">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Nombre de Usuario</label>
+                            <input type="text" class="form-control form-control-custom" id="user-username-field"
+                                required placeholder="Nombre de usuario">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Correo Electrónico</label>
+                            <input type="email" class="form-control form-control-custom" id="user-email-field" required
+                                placeholder="correo@ejemplo.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted" id="user-password-label">Contraseña</label>
+                            <input type="password" class="form-control form-control-custom" id="user-password-field"
+                                placeholder="Dejar en blanco para no modificar">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Rol</label>
+                            <select class="form-select form-control-custom" id="user-role-field" required>
+                                <option value="ROLE_USER">Usuario</option>
+                                <option value="ROLE_ADMIN">Administrador</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Plan de Pagos</label>
+                            <select class="form-select form-control-custom" id="user-plan-field" required>
+                                <!-- Plans loaded dynamically -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-3" id="user-submit-btn">
+                            Guardar Cambios
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Edit / Create Modal -->
+    <div class="modal fade" id="planFormModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;" id="plan-modal-title">
+                        Crear Plan de Pagos
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="plan-crud-form">
+                        <input type="hidden" id="plan-id-field">
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Nombre del Plan</label>
+                            <input type="text" class="form-control form-control-custom" id="plan-name-field" required
+                                placeholder="Nombre descriptivo del plan">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Precio (€/mes)</label>
+                            <input type="number" step="0.01" class="form-control form-control-custom"
+                                id="plan-price-field" required placeholder="0.00">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Máximo Análisis al Mes</label>
+                            <input type="number" class="form-control form-control-custom" id="plan-limit-field" required
+                                placeholder="500">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted">Descripción</label>
+                            <textarea class="form-control form-control-custom" id="plan-desc-field" rows="3" required
+                                placeholder="Qué incluye el plan..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-3" id="plan-submit-btn">
+                            Guardar Plan
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Output Detail Modal -->
+    <div class="modal fade" id="logDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content modal-content-glass">
+                <div class="modal-header modal-header-glass">
+                    <h5 class="modal-title" style="font-weight: 700;" id="log-modal-title">
+                        Salida del Análisis
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="terminal-card">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">admin-inspection@ipscan</span>
+                        </div>
+                        <div class="terminal-body text-start" id="log-modal-body" style="font-size: 0.9rem;">
+                            Cargando...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Client-Side Admin Logic -->
+    <script>
+        let allPlans = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            verifyAdminAuth();
+            loadAllPlansList();
+            switchAdminTab('users-tab');
+        });
+
+        // Verify administrator authorization
+        function verifyAdminAuth() {
+            fetch("/api/auth/status")
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.authenticated || data.user.role !== "ROLE_ADMIN") {
+                        window.location.href = "/index.html";
+                        return;
+                    }
+                    document.getElementById("admin-display-name").textContent = data.user.username;
+                })
+                .catch(err => {
+                    console.error("Auth verification error:", err);
+                    window.location.href = "/index.html";
+                });
+        }
+
+        // Cache all plans to use in select lists
+        function loadAllPlansList() {
+            fetch("/api/admin/plans")
+                .then(res => res.json())
+                .then(plans => {
+                    allPlans = plans;
+
+                    // Populate select options
+                    const select = document.getElementById("user-plan-field");
+                    select.innerHTML = "";
+                    plans.forEach(plan => {
+                        const opt = document.createElement("option");
+                        opt.value = plan.id;
+                        opt.textContent = `${plan.name} (${plan.price} €)`;
+                        select.appendChild(opt);
+                    });
+                })
+                .catch(err => console.error("Error fetching plans list:", err));
+        }
+
+        // Tab Switching
+        function switchAdminTab(tabId) {
+            document.getElementById("users-tab").classList.add("d-none");
+            document.getElementById("plans-tab").classList.add("d-none");
+            document.getElementById("logs-tab").classList.add("d-none");
+            document.getElementById("config-tab").classList.add("d-none");
+
+            document.getElementById("menu-users-btn").className = "nav-link text-muted";
+            document.getElementById("menu-plans-btn").className = "nav-link text-muted";
+            document.getElementById("menu-logs-btn").className = "nav-link text-muted";
+            document.getElementById("menu-config-btn").className = "nav-link text-muted";
+
+            document.getElementById(tabId).classList.remove("d-none");
+
+            if (tabId === 'users-tab') {
+                document.getElementById("menu-users-btn").className = "nav-link text-white active-link";
+                document.getElementById("admin-workspace-title").textContent = "Gestión de Cuentas de Usuarios";
+                loadUsers();
+            } else if (tabId === 'plans-tab') {
+                document.getElementById("menu-plans-btn").className = "nav-link text-white active-link";
+                document.getElementById("admin-workspace-title").textContent = "Gestión de Planes de Suscripción";
+                loadPlans();
+            } else if (tabId === 'logs-tab') {
+                document.getElementById("menu-logs-btn").className = "nav-link text-white active-link";
+                document.getElementById("admin-workspace-title").textContent = "Logs Globales del Sistema";
+                loadGlobalLogs();
+            } else {
+                document.getElementById("menu-config-btn").className = "nav-link text-white active-link";
+                document.getElementById("admin-workspace-title").textContent = "Configuración Global de Inteligencia Artificial";
+                loadGeminiConfig();
+            }
+        }
+
+        /* ------------------ USERS CRUD ------------------ */
+        function loadUsers() {
+            const tbody = document.getElementById("users-table-body");
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando cuentas de usuarios...
+                    </td>
+                </tr>
+            `;
+
+            fetch("/api/admin/users")
+                .then(res => res.json())
+                .then(users => {
+                    tbody.innerHTML = "";
+                    if (users.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No hay usuarios registrados.</td></tr>`;
+                        return;
+                    }
+
+                    users.forEach(u => {
+                        const tr = document.createElement("tr");
+                        tr.className = "table-row";
+                        const isRoleAdmin = u.role === "ROLE_ADMIN";
+
+                        tr.innerHTML = `
+                            <td>${u.id}</td>
+                            <td><strong class="text-white">${u.username}</strong></td>
+                            <td>${u.email}</td>
+                            <td>
+                                <span class="badge ${isRoleAdmin ? 'bg-danger' : 'bg-secondary'}">
+                                    ${isRoleAdmin ? 'Administrador' : 'Usuario'}
+                                </span>
+                            </td>
+                            <td><span class="badge bg-primary">${u.planName}</span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-primary-custom" onclick="openEditUserModal(${u.id}, '${u.username}', '${u.email}', '${u.role}')">
+                                        <i class="fa-solid fa-user-pen"></i> Editar
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${u.id}, '${u.username}')">
+                                        <i class="fa-solid fa-trash-can"></i> Borrar
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => console.error("Error loading users:", err));
+        }
+
+        function openCreateUserModal() {
+            document.getElementById("user-id-field").value = "";
+            document.getElementById("user-username-field").value = "";
+            document.getElementById("user-username-field").disabled = false;
+            document.getElementById("user-email-field").value = "";
+            document.getElementById("user-password-field").value = "";
+            document.getElementById("user-password-field").required = true;
+            document.getElementById("user-password-label").textContent = "Contraseña";
+            document.getElementById("user-role-field").value = "ROLE_USER";
+
+            document.getElementById("user-modal-title").textContent = "Crear Nuevo Usuario";
+            document.getElementById("user-submit-btn").textContent = "Crear Cuenta";
+
+            new bootstrap.Modal(document.getElementById('userFormModal')).show();
+        }
+
+        function openEditUserModal(id, username, email, role) {
+            document.getElementById("user-id-field").value = id;
+            document.getElementById("user-username-field").value = username;
+            document.getElementById("user-username-field").disabled = true; // Cannot edit username
+            document.getElementById("user-email-field").value = email;
+            document.getElementById("user-password-field").value = "";
+            document.getElementById("user-password-field").required = false; // Optional password update
+            document.getElementById("user-password-label").textContent = "Modificar Contraseña (Opcional)";
+            document.getElementById("user-role-field").value = role;
+
+            // Find current user plan in database to set selected option
+            fetch("/api/admin/users")
+                .then(res => res.json())
+                .then(users => {
+                    const u = users.find(user => user.id === id);
+                    if (u) {
+                        const plan = allPlans.find(p => p.name === u.planName);
+                        if (plan) {
+                            document.getElementById("user-plan-field").value = plan.id;
+                        }
+                    }
+                });
+
+            document.getElementById("user-modal-title").textContent = "Editar Datos del Usuario";
+            document.getElementById("user-submit-btn").textContent = "Guardar Cambios";
+
+            new bootstrap.Modal(document.getElementById('userFormModal')).show();
+        }
+
+        document.getElementById("user-crud-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("user-id-field").value;
+            const username = document.getElementById("user-username-field").value;
+            const email = document.getElementById("user-email-field").value;
+            const password = document.getElementById("user-password-field").value;
+            const role = document.getElementById("user-role-field").value;
+            const planId = parseInt(document.getElementById("user-plan-field").value);
+
+            const isEdit = id !== "";
+            const url = isEdit ? `/api/admin/users/${id}` : "/api/admin/users";
+            const method = isEdit ? "PUT" : "POST";
+
+            const payload = { username, email, password, role, planId };
+
+            fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(res => {
+                    if (res.ok) {
+                        bootstrap.Modal.getInstance(document.getElementById('userFormModal')).hide();
+                        loadUsers();
+                    } else {
+                        return res.json().then(err => { alert("Error: " + err.message) });
+                    }
+                })
+                .catch(err => console.error("Error saving user:", err));
+        });
+
+        function deleteUser(id, name) {
+            if (!confirm(`¿Estás seguro de que deseas eliminar la cuenta de: ${name}?`)) return;
+
+            fetch(`/api/admin/users/${id}`, { method: "DELETE" })
+                .then(res => {
+                    if (res.ok) {
+                        loadUsers();
+                    } else {
+                        return res.json().then(err => { alert("Error: " + err.message) });
+                    }
+                })
+                .catch(err => console.error("Error deleting user:", err));
+        }
+
+
+        /* ------------------ PLANS CRUD ------------------ */
+        function loadPlans() {
+            const tbody = document.getElementById("plans-table-body");
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando planes de suscripción...
+                    </td>
+                </tr>
+            `;
+
+            fetch("/api/admin/plans")
+                .then(res => res.json())
+                .then(plans => {
+                    tbody.innerHTML = "";
+                    plans.forEach(p => {
+                        const tr = document.createElement("tr");
+                        tr.className = "table-row";
+
+                        tr.innerHTML = `
+                            <td>${p.id}</td>
+                            <td><strong class="text-white">${p.name}</strong></td>
+                            <td>${p.price} €</td>
+                            <td>${p.maxAnalysesPerMonth} scans/mes</td>
+                            <td class="text-muted" style="font-size: 0.85rem;">${p.description}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-primary-custom" onclick='openEditPlanModal(${JSON.stringify(p)})'>
+                                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deletePlan(${p.id}, '${p.name}')">
+                                        <i class="fa-solid fa-trash-can"></i> Borrar
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => console.error("Error loading plans:", err));
+        }
+
+        function openCreatePlanModal() {
+            document.getElementById("plan-id-field").value = "";
+            document.getElementById("plan-name-field").value = "";
+            document.getElementById("plan-price-field").value = "";
+            document.getElementById("plan-limit-field").value = "";
+            document.getElementById("plan-desc-field").value = "";
+
+            document.getElementById("plan-modal-title").textContent = "Crear Nuevo Plan de Suscripción";
+            document.getElementById("plan-submit-btn").textContent = "Crear Plan";
+
+            new bootstrap.Modal(document.getElementById('planFormModal')).show();
+        }
+
+        function openEditPlanModal(plan) {
+            document.getElementById("plan-id-field").value = plan.id;
+            document.getElementById("plan-name-field").value = plan.name;
+            document.getElementById("plan-price-field").value = plan.price;
+            document.getElementById("plan-limit-field").value = plan.maxAnalysesPerMonth;
+            document.getElementById("plan-desc-field").value = plan.description;
+
+            document.getElementById("plan-modal-title").textContent = "Editar Plan de Suscripción";
+            document.getElementById("plan-submit-btn").textContent = "Guardar Cambios";
+
+            new bootstrap.Modal(document.getElementById('planFormModal')).show();
+        }
+
+        document.getElementById("plan-crud-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const id = document.getElementById("plan-id-field").value;
+            const name = document.getElementById("plan-name-field").value;
+            const price = parseFloat(document.getElementById("plan-price-field").value);
+            const maxAnalysesPerMonth = parseInt(document.getElementById("plan-limit-field").value);
+            const description = document.getElementById("plan-desc-field").value;
+
+            const isEdit = id !== "";
+            const url = isEdit ? `/api/admin/plans/${id}` : "/api/admin/plans";
+            const method = isEdit ? "PUT" : "POST";
+
+            const payload = { name, price, maxAnalysesPerMonth, description };
+
+            fetch(url, {
+                method: method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+                .then(res => {
+                    if (res.ok) {
+                        bootstrap.Modal.getInstance(document.getElementById('planFormModal')).hide();
+                        loadAllPlansList(); // Refresh admin cache list
+                        loadPlans();
+                    } else {
+                        return res.json().then(err => { alert("Error: " + err.message) });
+                    }
+                })
+                .catch(err => console.error("Error saving plan:", err));
+        });
+
+        function deletePlan(id, name) {
+            if (!confirm(`¿Estás seguro de que deseas eliminar el plan: ${name}?`)) return;
+
+            fetch(`/api/admin/plans/${id}`, { method: "DELETE" })
+                .then(res => {
+                    if (res.ok) {
+                        loadAllPlansList(); // Refresh admin cache list
+                        loadPlans();
+                    } else {
+                        return res.json().then(err => { alert("Error: " + err.message) });
+                    }
+                })
+                .catch(err => console.error("Error deleting plan:", err));
+        }
+
+
+        /* ------------------ SYSTEM LOGS ------------------ */
+        function loadGlobalLogs() {
+            const tbody = document.getElementById("logs-table-body");
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <i class="fa-solid fa-circle-notch spinning-icon me-2"></i> Cargando logs globales del sistema...
+                    </td>
+                </tr>
+            `;
+
+            fetch("/api/admin/analyses")
+                .then(res => res.json())
+                .then(logs => {
+                    tbody.innerHTML = "";
+                    if (logs.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No se han realizado análisis en la plataforma.</td></tr>`;
+                        return;
+                    }
+
+                    logs.forEach(item => {
+                        const tr = document.createElement("tr");
+                        tr.className = "table-row";
+
+                        let badgeClass = "status-badge ";
+                        let badgeText = item.status;
+                        if (item.status === "PENDING") {
+                            badgeClass += "status-pending";
+                            badgeText = "Pendiente";
+                        } else if (item.status === "RUNNING") {
+                            badgeClass += "status-running";
+                            badgeText = "Analizando";
+                        } else if (item.status === "COMPLETED") {
+                            badgeClass += "status-completed";
+                            badgeText = "Completado";
+                        } else if (item.status === "FAILED") {
+                            badgeClass += "status-failed";
+                            badgeText = "Fallido";
+                        }
+
+                        const escapedResult = encodeURIComponent(item.result);
+
+                        tr.innerHTML = `
+                            <td><span class="text-white">${item.user ? item.user.username : 'Desconocido'}</span></td>
+                            <td><strong class="text-black">${item.ipAddress}</strong></td>
+                            <td><span class="badge bg-dark border border-secondary text-primary">${item.analysisType}</span></td>
+                            <td class="text-muted" style="font-size: 0.85rem;">${new Date(item.createdAt).toLocaleString()}</td>
+                            <td><span class="${badgeClass}">${badgeText}</span></td>
+                            <td>
+                                <button class="btn btn-primary-custom btn-sm" onclick="showLogDetail('${item.ipAddress}', '${item.analysisType}', '${escapedResult}')">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i>Inspeccionar
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => console.error("Error loading system logs:", err));
+        }
+
+        function showLogDetail(ip, type, resultEscaped) {
+            const result = decodeURIComponent(resultEscaped);
+            document.getElementById("log-modal-title").innerHTML = `
+                <i class="fa-solid fa-terminal text-primary me-2"></i> Inspección: ${ip} <span class="text-muted fs-6">(${type})</span>
+            `;
+
+            const modalBody = document.getElementById("log-modal-body");
+
+            if (type === "NMAP") {
+                const tableHtml = renderNmapTable(result);
+                modalBody.innerHTML = `
+                    <div class="glass-card p-3 bg-dark bg-opacity-25 mb-3">
+                        <h5 class="h6 text-white mb-3"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Puertos Abiertos y Software</h5>
+                        ${tableHtml}
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary mb-3" onclick="this.nextElementSibling.classList.toggle('d-none')">
+                        <i class="fa-solid fa-terminal me-2"></i>Ver Consola de Comandos
+                    </button>
+                    <div class="terminal-card d-none">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">nmap@console</span>
+                        </div>
+                        <div class="terminal-body text-start" style="font-size: 0.9rem;">${result}</div>
+                    </div>
+                `;
+            } else {
+                modalBody.textContent = result;
+                modalBody.className = "terminal-body text-start";
+            }
+
+            // Remove any existing modal map
+            const existingMap = document.getElementById("modal-map");
+            if (existingMap) existingMap.remove();
+
+            if (type === "GEOIP") {
+                const latMatch = result.match(/Lat\s+([-\d.]+)/);
+                const lonMatch = result.match(/Lon\s+([-\d.]+)/);
+                if (latMatch && lonMatch) {
+                    const lat = parseFloat(latMatch[1]);
+                    const lon = parseFloat(lonMatch[1]);
+
+                    const mapDiv = document.createElement("div");
+                    mapDiv.id = "modal-map";
+                    mapDiv.className = "ip-map mt-3";
+                    modalBody.appendChild(mapDiv);
+
+                    renderMap("modal-map", lat, lon);
+                }
+            }
+
+            new bootstrap.Modal(document.getElementById('logDetailModal')).show();
+        }
+
+        // OpenLayers Map renderer
+        function renderMap(targetId, lat, lon) {
+            setTimeout(() => {
+                const container = document.getElementById(targetId);
+                if (!container) return;
+                container.innerHTML = "";
+
+                const centerCoords = ol.proj.fromLonLat([lon, lat]);
+
+                const map = new ol.Map({
+                    target: targetId,
+                    layers: [
+                        new ol.layer.Tile({
+                            source: new ol.source.OSM()
+                        })
+                    ],
+                    view: new ol.View({
+                        center: centerCoords,
+                        zoom: 2
+                    })
+                });
+
+                // Add Red Pin marker
+                const marker = new ol.Feature({
+                    geometry: new ol.geom.Point(centerCoords)
+                });
+
+                marker.setStyle(new ol.style.Style({
+                    image: new ol.style.Circle({
+                        radius: 8,
+                        fill: new ol.style.Fill({ color: '#ef4444' }), // Red Marker
+                        stroke: new ol.style.Stroke({ color: '#ffffff', width: 2 })
+                    })
+                }));
+
+                const vectorSource = new ol.source.Vector({
+                    features: [marker]
+                });
+
+                const vectorLayer = new ol.layer.Vector({
+                    source: vectorSource
+                });
+
+                map.addLayer(vectorLayer);
+
+                // Redraw map and focus exactly on coordinates
+                map.updateSize();
+                map.getView().setCenter(centerCoords);
+
+                // Run a second pass after the modal transition finishes
+                setTimeout(() => {
+                    map.updateSize();
+                    map.getView().setCenter(centerCoords);
+                }, 500);
+            }, 300);
+        }
+
+        // Beautiful flat Nmap output parser and table renderer
+        function renderNmapTable(output) {
+            const lines = output.split('\n');
+            const ports = [];
+            let currentPort = null;
+
+            for (let line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
+
+                // Match: "80/tcp   open  http    Apache httpd 2.4.41..."
+                const match = trimmed.match(/^(\d+\/\w+)\s+(open|closed|filtered|unfiltered)\s+([^\s]+)(?:\s+(.*))?$/);
+                if (match) {
+                    currentPort = {
+                        port: match[1],
+                        state: match[2],
+                        service: match[3],
+                        software: match[4] || 'Desconocido',
+                        scripts: []
+                    };
+                    ports.push(currentPort);
+                } else if ((trimmed.startsWith('|') || trimmed.startsWith('|_')) && currentPort) {
+                    currentPort.scripts.push(trimmed);
+                } else {
+                    currentPort = null;
+                }
+            }
+
+            if (ports.length === 0) {
+                return `
+                    <div class="alert alert-info py-2 mb-0" style="font-family: sans-serif;">
+                        <i class="fa-solid fa-circle-info me-2"></i>No se encontraron puertos abiertos o cerrados expuestos en el rango analizado.
+                    </div>
+                `;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table custom-table mb-0 text-start" style="font-family: sans-serif;">
+                        <thead>
+                            <tr>
+                                <th>Puerto</th>
+                                <th>Estado</th>
+                                <th>Servicio</th>
+                                <th>Software / Versión</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            ports.forEach(p => {
+                let badgeClass = "status-badge ";
+                let stateText = "";
+                if (p.state === "open") {
+                    badgeClass += "status-completed";
+                    stateText = "Abierto";
+                } else if (p.state === "closed") {
+                    badgeClass += "status-failed";
+                    stateText = "Cerrado";
+                } else {
+                    badgeClass += "status-pending";
+                    stateText = p.state;
+                }
+
+                html += `
+                    <tr class="table-row">
+                        <td><strong class="text-black">${p.port}</strong></td>
+                        <td><span class="${badgeClass}">${stateText}</span></td>
+                        <td><span class="badge bg-dark border border-secondary text-primary">${p.service}</span></td>
+                        <td class="text-muted" style="font-size: 0.85rem;">${p.software}</td>
+                    </tr>
+                `;
+
+                if (p.scripts.length > 0) {
+                    const scriptText = p.scripts.join('\n');
+                    html += `
+                        <tr>
+                            <td colspan="4" class="p-2 border-0">
+                                <div class="bg-black bg-opacity-20 p-2 rounded border border-secondary-subtle" style="font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #a3e635; margin-left: 1.5rem; white-space: pre-wrap; line-height: 1.4;">${scriptText}</div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            return html;
+        }
+
+        /* ------------------ GEMINI CONFIG ------------------ */
+        function loadGeminiConfig() {
+            fetch("/api/admin/analyses/gemini-key")
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("gemini-api-key-input").value = data.key || "";
+                })
+                .catch(err => console.error("Error loading Gemini Key:", err));
+        }
+
+        document.getElementById("gemini-config-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const key = document.getElementById("gemini-api-key-input").value;
+            fetch("/api/admin/analyses/gemini-key", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                    } else {
+                        alert("Error al guardar la clave: " + data.message);
+                    }
+                })
+                .catch(err => console.error("Error saving Gemini Key:", err));
+        });
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const eyeIcon = document.getElementById('toggle-key-eye');
+            if (input.type === "password") {
+                input.type = "text";
+                eyeIcon.className = "fa-solid fa-eye-slash";
+            } else {
+                input.type = "password";
+                eyeIcon.className = "fa-solid fa-eye";
+            }
+        }
+
+        // Handle User Logout
+        function logout() {
+            fetch("/api/auth/logout", { method: "POST" })
+                .then(res => {
+                    if (res.ok) {
+                        window.location.href = "/index.html";
+                    } else {
+                        alert("Error al cerrar sesión.");
+                    }
+                })
+                .catch(err => console.error("Error logging out:", err));
+        }
+    </script>
+</body>
+
+</html>
